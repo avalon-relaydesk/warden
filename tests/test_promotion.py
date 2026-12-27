@@ -150,6 +150,24 @@ class PromotionTest(unittest.TestCase):
             self.change('record', outcome='posted', receipt='https://twitter.com/i/status/123?s=1')
         self.assertEqual(self.platform.calls, [])
 
+    def test_youtube_receipt_deduplication_across_url_forms(self):
+        watch_url = 'https://www.youtube.com/watch?v=synthVid001'
+        self.approve('youtube', video=True)
+        self.change('record', 'youtube', outcome='posted', receipt=watch_url)
+        self.key = self.service.create('sample', 'Followup', 'v2', channels=['youtube'])
+        for dup_url in ('https://youtu.be/synthVid001',
+                        'https://www.youtube.com/shorts/synthVid001'):
+            with self.assertRaises(ValueError):
+                self.change('record', 'youtube', outcome='posted', receipt=dup_url)
+            self.assertEqual(self.post('youtube')['stage'], 'draft')
+            self.change('save', 'youtube', values=['Updated title', 'Updated description'], assets=[])
+            self.assertEqual(self.post('youtube')['fields'][0][1], 'Updated title')
+        other_url = 'https://www.youtube.com/watch?v=synthVid002'
+        self.change('record', 'youtube', outcome='posted', receipt=other_url)
+        self.assertEqual(self.post('youtube')['stage'], 'posted')
+        self.assertEqual(self.post('youtube')['receipt'], other_url)
+        self.assertEqual(self.platform.calls, [])
+
     def test_link_verification(self):
         for link in ('https://x.com.example.org/test/status/123', 'http://x.com/i/status/123',
                      'https://someone@x.com/i/status/123','https://x.com/'):
