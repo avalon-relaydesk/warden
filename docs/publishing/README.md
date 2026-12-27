@@ -1,6 +1,6 @@
 # Release campaigns in Warden
 
-Source preview · This feature is opt-in. The Alpha 1 downloads predate it. The local console is in Chinese.
+Available in Alpha 2. This feature is opt-in. The local console is in Chinese.
 
 Run Warden from this checkout using an existing project registry. For first-time setup, follow [the project guide](../../README.md). The commands below assume a registry named `warden.json`.
 

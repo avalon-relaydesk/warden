@@ -1,14 +1,18 @@
 # Warden
 
-**See which of your Git projects needs a decision today.**
+**You shipped the release. Did the post go live?**
 
-Warden is a local maintenance console for solo developers. It watches your Git repositories, keeps recurring problems in one place, and lets you confirm when a fix is ready to close.
+Warden is a local console for solo developers. Track a broken link across commits, then keep each release's drafts, media and publication receipts next to the project.
 
-[Download the Alpha](https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.1) · [40-second demo](https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.1/demo-en.mp4) · [2-minute walkthrough](https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.1/guide-en.mp4) · [简体中文](README.zh-CN.md)
+[Download Alpha 2](https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.2) · [Watch the demo](https://avalon-relaydesk.github.io/warden/) · [Publishing guide](docs/publishing/README.md) · [简体中文](README.zh-CN.md)
 
-[![Two commits. One ticket. Play the English Warden demo.](https://raw.githubusercontent.com/avalon-relaydesk/warden/c2da10b0e4bb11349dc8a529d93c9e6791ece9d7/cover-en.jpg)](https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.1/demo-en.mp4)
+[![Did it go live? See the release campaign in Warden Alpha 2.](https://avalon-relaydesk.github.io/warden/alpha2/cover-en.jpg)](https://avalon-relaydesk.github.io/warden/)
 
-**Source preview** · [Plan a release campaign](docs/publishing/README.md) in the local console with per-channel drafts, media, review and receipts. This optional module is newer than the linked Alpha downloads.
+## New in Alpha 2
+
+Open a composer and the draft stays pending. Record a published link and Warden locks the entry against a second send. If a delivery is uncertain, check the platform before trying again.
+
+Choose from 22 web destinations. You finish the submission on each site. Two optional clients can submit directly to X or YouTube with your own developer app and explicit confirmation. Both are off by default and have only been tested against simulated responses. Platform access, costs and quotas vary.
 
 ## Try it with a disposable repository
 
@@ -26,10 +30,10 @@ To see the console, run `python -m warden start`. Open the loopback URL printed 
 
 ### Install the released wheel
 
-In an activated virtual environment, install the [published build](https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.1) and choose a local repository with at least one commit.
+In an activated virtual environment, install the [published build](https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.2) and choose a local repository with at least one commit.
 
 ```sh
-python -m pip install --no-deps https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.1/warden_control_plane-0.4.0a1-py3-none-any.whl
+python -m pip install --no-deps https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.2/warden_control_plane-0.4.0a2-py3-none-any.whl
 warden start /path/to/your/repo
 ```
 
@@ -48,7 +52,7 @@ A README links to `docs/guide.md`, which does not exist. You commit a change to 
 | Commit a fix and recheck | 0 | Recovered, awaiting confirmation |
 | Confirm the outcome | 0 | One archived task |
 
-The ticket press in the video illustrates this sequence. The console screenshots and counts come from a local test using synthetic files. To repeat the six steps, install the wheel in a virtual environment, then run this command from the source checkout.
+The ticket press in the [original walkthrough](https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.1/guide-en.mp4) illustrates this sequence. The console screenshots and counts come from a local test using synthetic files. To repeat the six steps, install the wheel in a virtual environment, then run this command from the source checkout.
 
 ```sh
 python operations/standalone/check_first_project.py --require-one-incident
@@ -57,6 +61,19 @@ python operations/standalone/check_first_project.py --require-one-incident
 The replay creates its own project on a `trunk` branch and explicitly simulates the maintainer's final decision. The [test script](operations/standalone/check_first_project.py) checks that observation leaves the working tree and Git index unchanged.
 
 In observe mode the same missing destination in the same document is tracked across unrelated commits. Warden checks up to 40 committed Markdown files at the root and under `docs/`, and records up to 100 distinct broken links per scan. It never follows the links over the network. A partial scan, an unreadable file or a missing document cannot prove recovery.
+
+## Try the campaign workflow without a social account
+
+After installing the wheel, work in an empty directory outside your Git projects. Substitute a real local repository path. If you already have a registry, use it in the second command.
+
+```sh
+warden init --target /path/to/your/repo --id sample --out launch.json
+warden --config launch.json serve --promotion --port 0
+```
+
+Open the printed address. Choose **推广发布** (Publishing), then **新建计划** (New campaign). Pick X, save a test sentence and confirm its review. Change one word and save again. The draft now needs review again. You can stop here without opening any external site.
+
+The [publishing guide](docs/publishing/README.md) covers bilingual drafts, attachments, author-only communities, calendar reminders, evidence exports and opt-in official APIs.
 
 ## Watch two projects together
 

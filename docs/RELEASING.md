@@ -7,16 +7,16 @@
 python operations/standalone/audit_release.py --require-parity
 python -B -X utf8 -m unittest discover -s tests -v
 python scripts/build_release.py
-python scripts/build_release.py --verify dist/warden-0.4.0a1.zip
-python -m zipfile -e dist/warden-0.4.0a1.zip dist/unpacked
-python dist/unpacked/warden-0.4.0a1/scripts/build_release.py --verify-tree
-python -m pip wheel --no-deps --wheel-dir dist dist/unpacked/warden-0.4.0a1
+python scripts/build_release.py --verify dist/warden-0.4.0a2.zip
+python -m zipfile -e dist/warden-0.4.0a2.zip dist/unpacked
+python dist/unpacked/warden-0.4.0a2/scripts/build_release.py --verify-tree
+python -m pip wheel --no-deps --wheel-dir dist dist/unpacked/warden-0.4.0a2
 ```
 
 3. Activate an empty virtual environment. Install the local wheel. From a separate empty directory check `warden --version`, `warden start --once` and `warden start`. In the console verify the project list, pending finding and registration page. Run the black-box test below from the source root with that environment active.
 
 ```sh
-python -m pip install --no-index --no-deps dist/warden_control_plane-0.4.0a1-py3-none-any.whl
+python -m pip install --no-index --no-deps dist/warden_control_plane-0.4.0a2-py3-none-any.whl
 python operations/standalone/check_first_project.py --require-one-incident
 ```
 

@@ -1,16 +1,14 @@
 # Warden
 
-[English](README.md) · [下载 Alpha](https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.1) · [40 秒中文短片](https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.1/demo-zh-CN.mp4) · [两分钟中文实操](https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.1/guide-zh-CN.mp4)
+[English](README.md) · [下载 Alpha 2](https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.2) · [中文演示](https://avalon-relaydesk.github.io/warden/?lang=zh) · [推广发布指南](docs/publishing/README.md)
 
-**一个人维护几个 Git 仓库，今天有哪些事情在等你决定？**
+**代码发版了，哪条帖子真的发出去了？**
 
-Warden 把项目巡检和待复核工单放在本机。文档链接断了，第一次检查建一张工单。接下来只改了笔记，Warden 把新的检查结果记到原工单里。等你提交修复、完整复查通过，工单会显示「已恢复，待确认」。
+Warden 是个人开发者的本地项目管理台。你可以跟踪跨提交的同一个问题，也能在发版后按项目和版本管理渠道稿、素材与发布回执。
 
-[![提交两次，只开一单。点击播放 Warden 演示](https://raw.githubusercontent.com/avalon-relaydesk/warden/c2da10b0e4bb11349dc8a529d93c9e6791ece9d7/cover-zh-CN.jpg)](https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.1/demo-zh-CN.mp4)
+[![投稿页打开了。发出去了吗？查看 Alpha 2 演示](https://avalon-relaydesk.github.io/warden/alpha2/cover-zh-CN.jpg)](https://avalon-relaydesk.github.io/warden/?lang=zh)
 
-短片中的工单机是动画示意。控制台来自本机的临时项目。从 [00:40 开始跟做](https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.1/guide-zh-CN.mp4)，演示会在独立的测试仓库里引入断链、提交无关文件、修复并模拟人工确认。激活已安装 Warden 的虚拟环境后，在源码目录运行 `python operations/standalone/check_first_project.py --require-one-incident` 即可[复现实验](operations/standalone/check_first_project.py)。
-
-**源码预览** · [推广发布](docs/publishing/README.md)按项目和版本管理双语渠道稿、素材、复核和回执。此功能默认关闭，已发布的 Alpha 安装包尚未包含。
+Alpha 2 新增「推广发布」。同一份演示可以交给多个渠道，各自复核。打开投稿页只会记为待回填。已登记发布的记录锁定，遇到不确定结果先查平台。22 个网页入口中有 2 个可选官方直连客户端，默认关闭。当前两个客户端均只做过离线模拟测试。
 
 ## 第一次使用
 
@@ -23,11 +21,24 @@ python -m venv .venv
 Windows PowerShell 激活 `.\.venv\Scripts\Activate.ps1`，Linux 使用 `source .venv/bin/activate`。然后安装这个版本。
 
 ```sh
-python -m pip install --no-deps https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.1/warden_control_plane-0.4.0a1-py3-none-any.whl
+python -m pip install --no-deps https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.2/warden_control_plane-0.4.0a2-py3-none-any.whl
 warden start
 ```
 
 打开终端打印的本机地址，进入「AI 运维」。示例仓库有意留了一处失效链接，应看到一项待复核问题。按 Ctrl+C 结束本次值守并清理正常退出的临时示例。关闭网页不会停止进程。只看一次结果可运行 `warden start --once`。
+
+## 试用推广发布
+
+安装后在项目仓库以外的空目录运行，把示例路径换成自己的 Git 工作树。若已有项目登记表，直接运行第二行并替换配置文件名。
+
+```sh
+warden init --target /path/to/your/repo --id sample --out launch.json
+warden --config launch.json serve --promotion --port 0
+```
+
+打开终端显示的本机地址，在左侧选择「推广发布」。创建一个计划，选择 X，保存测试稿。复核后改一个字再保存，观察它回到草稿。这个实验无需连接社交账号。请勿点击真实投稿入口做测试。
+
+[两分钟旧版工单演示](https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.1/guide-zh-CN.mp4)展示了断链、两次提交和手工确认归档。示例采用临时仓库和模拟数据。
 
 ## 接入自己的项目
 
