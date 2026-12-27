@@ -165,7 +165,8 @@ class EngineeringTests(unittest.TestCase):
         self._git(bare, "config", "core.bare", "true")
         self._git(bare, "update-ref", "--no-deref", "HEAD", self.head)
         self.target = replace(self.target, local_path=bare)
-        self.assertEqual(self.run_job()["status"], "ready")
+        result = self.run_job()
+        self.assertEqual(result["status"], "ready", result.get("code"))
         self.assertEqual((bare / "HEAD").read_text().strip(), self.head)
         self.assertFalse((bare / TARGET).exists())
 

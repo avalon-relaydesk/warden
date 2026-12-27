@@ -13,6 +13,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from warden.ops import agy_cli
+from warden.repo_io import checked_root
 from warden.ops.isolation import RunnerError, check_stop, clean_env, run_bounded
 
 
@@ -227,7 +228,7 @@ def invoke(
     row = {"agent": agent, "model": model or "cli-default", "stage": stage,
            "input_tokens": None, "output_tokens": None, "cost_usd": None}
     with tempfile.TemporaryDirectory(prefix="warden-cli-") as path:
-        home = Path(path)
+        home = checked_root(Path(path))
         cwd = home / "empty"
         cwd.mkdir()
         env = clean_env(home)

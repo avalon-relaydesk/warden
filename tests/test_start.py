@@ -82,6 +82,23 @@ class FirstRunTests(unittest.TestCase):
             register(repo, repo / "inside")
         self.assertFalse((repo / "inside").exists())
 
+    @unittest.skipUnless(os.name == "nt", "Windows short filenames")
+    def test_windows_short_name_maps_to_verified_worktree(self):
+        import ctypes
+        from warden.repo_io import checked_root
+        long_path = self.root / "Long project name for observation"
+        long_path.mkdir()
+        buf = ctypes.create_unicode_buffer(32768)
+        size = ctypes.windll.kernel32.GetShortPathNameW(str(long_path), buf, len(buf))
+        if not size or size >= len(buf) or Path(buf.value) == long_path:
+            self.skipTest("Volume has no short filenames")
+        repo = sample(long_path)
+        alias = Path(buf.value) / repo.name
+        self.assertEqual(checked_root(alias), repo)
+        with first_run(alias) as (config, data):
+            self.assertEqual(config.get_target(data["target"]).local_path, repo)
+            self.assertEqual(data["counts"]["needs_review"], 1)
+
     def test_host_projection_drops_free_text_and_private_identifiers(self):
         ops = WardenControlPlane(register(sample(self.root), self.root / "home")).ops
         tid, = ops.keys

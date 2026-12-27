@@ -50,6 +50,18 @@ def checked_root(root: Path) -> Path:
     for parent in reversed(root.parents):
         _check_entry(parent)
     _check_entry(root)
+    # Windows TEMP may contain 8.3 names while Git reports long paths. Only
+    # expand a verified existing path. Inspect both spellings, including parents.
+    if os.name == "nt" and "~" in str(root) and root.exists():
+        expanded = root.resolve(strict=True)
+        if str(expanded).startswith(("\\\\", "//")):
+            raise ObservationError("unsafe_path")
+        for parent in reversed(expanded.parents):
+            _check_entry(parent)
+        _check_entry(expanded)
+        if not root.samefile(expanded):
+            raise ObservationError("unstable_repository")
+        return expanded
     return root
 
 

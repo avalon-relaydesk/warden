@@ -10,6 +10,7 @@ import sys
 import tempfile
 import threading
 
+from warden.repo_io import checked_root
 from warden.ops.isolation import RunnerError, check_stop, clean_env, run_bounded
 
 
@@ -102,7 +103,7 @@ def preflight(command: list[str], stop: threading.Event | None = None) -> str:
     check_stop(stop)
     _user_bus(command)
     with tempfile.TemporaryDirectory(prefix="warden-agy-check-") as tmp:
-        root = Path(tmp)
+        root = checked_root(Path(tmp))
         env = clean_env(root)
         env.update(CI="true", NO_COLOR="1")
         cwd = root / "empty"
