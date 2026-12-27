@@ -1,6 +1,7 @@
 // Render all project data as text nodes. The only SVG paths below are fixed interface icons.
 const paths = {
   grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  send: 'M3 11 21 3l-7 18-3-7-8-3ZM11 14 21 3',
   plus: 'M12 5v14M5 12h14',
   repo: 'M5 18V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0 0 4h12v-4M9 7h6',
   pulse: 'M2 12h5l3-9 4 18 3-9h5',
@@ -145,7 +146,7 @@ export async function api(path, body, signal, operator='') {
   const res = await fetch('/api/'+path,{
     method:body ? 'POST':'GET', cache:'no-store', signal,
     headers:{...(body ? {'Content-Type':'application/json','X-Warden-Instance':serverInstance} : {}),
-             ...(operator && path.startsWith('ops') ? {'X-Warden-Operator':operator} : {})},
+             ...(operator && (path.startsWith('ops') || path.startsWith('promo/')) ? {'X-Warden-Operator':operator} : {})},
     redirect:'error',
     body:body ? JSON.stringify(body) : undefined,
   });

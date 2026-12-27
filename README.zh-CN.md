@@ -10,6 +10,8 @@ Warden 把项目巡检和待复核工单放在本机。文档链接断了，第�
 
 短片中的工单机是动画示意。控制台来自本机的临时项目。从 [00:40 开始跟做](https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.1/guide-zh-CN.mp4)，演示会在独立的测试仓库里引入断链、提交无关文件、修复并模拟人工确认。激活已安装 Warden 的虚拟环境后，在源码目录运行 `python operations/standalone/check_first_project.py --require-one-incident` 即可[复现实验](operations/standalone/check_first_project.py)。
 
+**源码预览** · [推广发布](docs/publishing/README.md)按项目和版本管理双语渠道稿、素材、复核和回执。此功能默认关闭，已发布的 Alpha 安装包尚未包含。
+
 ## 第一次使用
 
 准备 Python 3.12 或更新版本和 Git。以下命令在空目录执行。Windows 可把 `python` 换成 `py -3.12`，Linux 可换成 `python3`。

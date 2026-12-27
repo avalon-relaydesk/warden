@@ -8,6 +8,8 @@ Warden is a local maintenance console for solo developers. It watches your Git r
 
 [![Two commits. One ticket. Play the English Warden demo.](https://raw.githubusercontent.com/avalon-relaydesk/warden/c2da10b0e4bb11349dc8a529d93c9e6791ece9d7/cover-en.jpg)](https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.1/demo-en.mp4)
 
+**Source preview** · [Plan a release campaign](docs/publishing/README.md) in the local console with per-channel drafts, media, review and receipts. This optional module is newer than the linked Alpha downloads.
+
 ## Try it with a disposable repository
 
 You need **Git and Python 3.12+**. The demo runs locally without a GitHub token, an AI account or Avalon. The console is currently in Chinese. The CLI can print a JSON summary with English field names.

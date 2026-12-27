@@ -140,6 +140,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_serve.add_argument("--port", type=int, default=None)
     p_serve.add_argument("--watch", action="store_true", help="Check due local projects until this server exits.")
     p_serve.add_argument("--ops", action="store_true", help="启动已登记数据源的持续调度，工程任务由 worker 执行。")
+    p_serve.add_argument("--promotion", action="store_true",help="启用本机推广发布工作台，默认不连接站外账号。")
+    p_serve.add_argument("--publish-target", help="只为这个登记项目启用官方直连，需要操作员密钥。")
+    p_promo = sub.add_parser("promotion",help="管理本机推广计划，不发布到站外。")
+    actions = p_promo.add_subparsers(dest="action",required=True)
+    actions.add_parser("list")
+    pack = actions.add_parser("import")
+    pack.add_argument("--target",required=True)
+    pack.add_argument("--kit",type=Path,required=True)
+    pack.add_argument("--name",required=True)
+    pack.add_argument("--release",default="")
+    pack.add_argument("--commit",default="")
+    pack.add_argument("--website",default="")
+    metrics=actions.add_parser("metrics")
+    metrics.add_argument("--id",required=True)
+    metrics.add_argument("--file",type=Path,required=True)
     from warden.ops.commands import register
     register(sub)
 
@@ -204,6 +219,10 @@ def _run(args: argparse.Namespace, *, config_override=None) -> int:
         _print_json(brief(cp.ops, args.target))
         return 0
 
+    if args.command == "promotion":
+        from warden.promotion import local_cli
+        _print_json(local_cli(cp,args))
+        return 0
     if args.command in ("ops", "worker", "jobs", "doctor"):
         from warden.ops.commands import dispatch
         result = dispatch(cp.ops, args)
@@ -390,6 +409,9 @@ def _run(args: argparse.Namespace, *, config_override=None) -> int:
         if os.name == "posix" and threading.current_thread() is threading.main_thread():
             term_handler = signal.signal(signal.SIGTERM, signal.default_int_handler)
         try:
+            if args.promotion or args.publish_target:
+                from warden.promotion import setup
+                setup(srv,args.publish_target or "")
             if args.watch:
                 cp.watch.start()
             if args.ops:

@@ -9,6 +9,8 @@ import os
 import re
 import secrets
 import socket
+import sqlite3
+import time
 from pathlib import Path
 from typing import Any
 from urllib import parse
@@ -59,6 +61,7 @@ class WardenHTTPServer(ThreadingHTTPServer):
     def __init__(self, server_address: tuple[str, int], control_plane: WardenControlPlane) -> None:
         if server_address[0] != "127.0.0.1":
             raise ValueError("Only 127.0.0.1 is supported")
+        self.promotion = None
         self.control_plane = control_plane
         self.instance = secrets.token_hex(16)
         cfg = control_plane.config
@@ -74,6 +77,12 @@ class WardenHTTPServer(ThreadingHTTPServer):
         super().__init__(server_address, WardenRequestHandler)
 
     def service_actions(self) -> None:
+        if getattr(self, "promotion", None) and self.promotion.direct.target and time.monotonic() >= self.next_promo_check:
+            self.next_promo_check=time.monotonic()+3
+            try:
+                self.promotion.tick()
+            except (OSError, ValueError, KeyError, ConfigChanged, sqlite3.Error):
+                pass
         if "ops" in vars(self.control_plane):
             pump = self.control_plane.ops.pump
             if (pump.thread and not pump.stop.is_set() and not pump.thread.is_alive()
@@ -112,13 +121,15 @@ class WardenRequestHandler(BaseHTTPRequestHandler):
         # Keep stdout clean for structured CLI usage
         pass
 
-    def _send_headers(self, status: int, content_type: str, length: int) -> None:
+    def _send_headers(self, status: int, content_type: str, length: int, extra=None) -> None:
         self.send_response(status)
         self.send_header("X-Warden-Instance", self.server.instance)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(length))
         for k, v in SECURITY_HEADERS.items():
             self.send_header(k, v)
+        for k, v in (extra or {}).items():
+            self.send_header(k,v)
         self.end_headers()
 
     def _send_json(self, status: int, payload: Any) -> None:
@@ -144,7 +155,8 @@ class WardenRequestHandler(BaseHTTPRequestHandler):
                     and supplied != [self.server.instance]):
                 self._send_json(HTTPStatus.CONFLICT, {"error": "服务实例已变更。请重新加载页面后核对项目。"})
                 return False
-            if self.headers.get_content_type() != "application/json":
+            upload = self.server.promotion and parse.urlsplit(self.path).path == "/api/promo/asset"
+            if self.headers.get_content_type() != ("application/octet-stream" if upload else "application/json"):
                 self._send_json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error": "Expected application/json"})
                 return False
             if self.headers.get("Transfer-Encoding") or len(self.headers.get_all("Content-Length", [])) != 1:
@@ -168,7 +180,7 @@ class WardenRequestHandler(BaseHTTPRequestHandler):
 
     def _serve_static(self, rel_path: str) -> None:
         clean = rel_path.lstrip("/") or "index.html"
-        if clean not in {"index.html", "app.js", "ui.js", "details.js", "app.css", "favicon.svg", "ops.js", "ops.css"}:
+        if clean not in {"index.html", "app.js", "ui.js", "details.js", "app.css", "favicon.svg", "ops.js", "ops.css", "promotion.js", "promotion.css"}:
             self._send_json(HTTPStatus.FORBIDDEN, {"error": "forbidden"})
             return
         target = (WEB_DIR / clean).resolve()
@@ -203,6 +215,10 @@ class WardenRequestHandler(BaseHTTPRequestHandler):
         cp = self.server.control_plane
 
         try:
+            if self.server.promotion and path.startswith(("/oauth/warden/", "/api/promo/file/")):
+                from warden.promotion import promo_get
+                if promo_get(self,path,qs):
+                    return
             if path == "/api/health":
                 self._send_json(HTTPStatus.OK, {
                     "ok": True, "service": "warden", "version": __version__, "targets": len(cp.config.targets),
@@ -213,6 +229,7 @@ class WardenRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.OK, cp.get_fleet() | {
                     "server_instance": self.server.instance, "launch": self.server.launch_context,
                     "operations_supported": True,
+                    "promotion_supported": self.server.promotion is not None,
                 })
                 return
             if path == "/api/ops" or path.startswith("/api/ops/"):
@@ -261,6 +278,12 @@ class WardenRequestHandler(BaseHTTPRequestHandler):
         try:
             parsed = parse.urlsplit(self.path)
             parts = [p for p in parsed.path.split("/") if p]
+            if self.server.promotion and parsed.path.startswith("/api/promo/"):
+                from warden.promotion import promo_post
+                cp.fleet.require_current()
+                reply=promo_post(self,parsed.path,parse.parse_qs(parsed.query,keep_blank_values=True))
+                self._send_json(HTTPStatus.OK,reply)
+                return
             body = self._read_json_body()
             cp.fleet.require_current()
             if parsed.query:
@@ -360,6 +383,8 @@ class WardenRequestHandler(BaseHTTPRequestHandler):
         except (ConfigChanged, InspectionBusy, LeaseLost) as exc:
             message = str(exc) if isinstance(exc, ConfigChanged) else "项目正在巡检或本次结果已过期，请刷新。"
             self._send_json(HTTPStatus.CONFLICT, {"error": message})
+        except PermissionError:
+            self._send_json(HTTPStatus.FORBIDDEN, {"error": "请核对本机服务、来源及操作员密钥。"})
         except (RecursionError, OverflowError, TypeError):
             self._send_json(HTTPStatus.BAD_REQUEST, {"error": "请求参数的类型或范围无效。"})
         except Exception:

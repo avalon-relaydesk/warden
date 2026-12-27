@@ -6,7 +6,7 @@ const sections = {
   overview:['项目详情','pulse'], security:['检查明细','shield'], budget:['预算演练','budget'],
   lab:['策略实验室','lab'], sponsors:['赞助与许可','license'], slimming:['迁移预览','layers'],
 };
-const labels = {fleet:'项目巡检', connect:'接入项目', ops:'AI 运维'};
+const labels = {fleet:'项目巡检', connect:'接入项目', ops:'AI 运维', promotion:'推广发布'};
 const watchNames = {
   off:'手动巡检', running:'正在值守', waiting:'值守中', restart_required:'等待重启',
   error:'值守异常', stopped:'值守已停止',
@@ -40,6 +40,8 @@ function nav() {
   host.replaceChildren(primary,item(labels.connect,'#/connect','plus',screen==='connect'));
   if (registry.operations_supported)
     primary.after(item(labels.ops,'#/ops','pulse',screen==='ops'));
+  if (registry.promotion_supported)
+    host.append(item(labels.promotion,'#/promotion','send',screen==='promotion'));
   const available = registry.projects.filter(p=>p.enabled);
   if (available.length) {
     const id = project || (rowFor(chosen)?.enabled ? chosen : '');
@@ -54,7 +56,12 @@ function nav() {
     }
     select.value=id;
     select.setAttribute('aria-label','切换项目');
-    select.onchange = () => {location.hash = address(select.value,sections[screen]?screen:'overview');};
+    select.onchange = () => {
+      if(screen==='promotion'){
+        const next=select.value; select.value=id;
+        window.dispatchEvent(new CustomEvent('promotion:project',{detail:next}));
+      }else location.hash = address(select.value,sections[screen]?screen:'overview');
+    };
     host.append(h('label','project-select',h('span','','项目工作区'),
       h('span','select-box',icon('repo',16),select,icon('down',15))));
     if (id) {
@@ -420,6 +427,7 @@ function getRoute() {
     if(project) chosen=project;
   } else if(!Object.hasOwn(labels,screen)) screen='fleet';
   if (screen==='ops' && !registry.operations_supported) screen='fleet';
+  if (screen==='promotion' && !registry.promotion_supported) screen='fleet';
   if(!rowFor(chosen)?.enabled) chosen=registry.projects.find(p=>p.enabled)?.id || '';
 }
 async function draw(changed=false) {
@@ -452,6 +460,16 @@ async function draw(changed=false) {
       }
       const view=await import('./ops.js');
       if (local===scope) await view.renderOperations(registry,controller.signal,()=>refresh(true));
+    }
+    else if (screen==='promotion') {
+      if (!$('promotion-style')) {
+        const sheet=h('link');sheet.id='promotion-style';sheet.rel='stylesheet';sheet.href='/promotion.css';
+        document.head.append(sheet);
+      }
+      const mod=await import('./promotion.js');
+      if (local===scope) await mod.renderPromotion(registry,controller.signal,id=>{
+        if(local===scope&&rowFor(id)?.enabled&&chosen!==id){chosen=id;nav()}
+      });
     }
     else if (screen==='connect') $('page').replaceChildren(...connect());
     else {
@@ -518,7 +536,7 @@ $('menu').append(icon('menu')); $('menu').onclick=()=>menu(true);
 $('close-menu').append(icon('close')); $('close-menu').onclick=()=>menu(false);
 $('shade').onclick=()=>menu(false);
 $('rail').onclick=e=>{if(e.target.closest('a'))menu(false);};
-$('refresh').append(icon('refresh')); $('refresh').onclick=()=>refresh(true);
+$('refresh').append(icon('refresh')); $('refresh').onclick=()=>screen==='promotion'?window.dispatchEvent(new Event('promotion:reload')):refresh(true);
 document.querySelector('.skip').onclick=e=>{e.preventDefault();$('content').focus();};
 document.addEventListener('keydown',e=>{if (e.key==='Escape' && !$('shade').hidden) menu(false);});
 window.addEventListener('warden:restarted',()=>{

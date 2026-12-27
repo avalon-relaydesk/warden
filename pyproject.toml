@@ -27,5 +27,5 @@ include-package-data = false
 version = {attr = "warden.__version__"}
 
 [tool.setuptools.package-data]
-warden = ["web/index.html", "web/app.css", "web/app.js", "web/ui.js", "web/details.js", "web/favicon.svg", "web/ops.js", "web/ops.css"]
+warden = ["web/index.html", "web/app.css", "web/app.js", "web/ui.js", "web/details.js", "web/favicon.svg", "web/ops.js", "web/ops.css", "web/promotion.js", "web/promotion.css"]
 "warden.engine" = ["model_pricing.json"]

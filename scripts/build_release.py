@@ -21,6 +21,7 @@ _GROUPS = {
     "examples/": "warden.example.yaml",
     "operations/standalone/": "audit_release.py check_first_project.py",
     "docs/": "RELEASING.md HOSTS.md TROUBLESHOOTING.md",
+    "docs/publishing/": "README.md",
     "deploy/systemd/": "warden-web.service warden-worker.service",
     "docs/architecture/": (
         "MAINTENANCE_RUNBOOK.md "
@@ -31,7 +32,7 @@ _GROUPS = {
                  "windows_node.py windows_node.ps1 system_node.py"),
     "warden/": (
         "__init__.py __main__.py cli.py config.py control_plane.py fleet.py identity.py ledger_service.py "
-        "maintenance.py onboarding.py repo_io.py report.py server.py watch.py start.py"
+        "maintenance.py onboarding.py repo_io.py report.py server.py promotion.py publishers.py watch.py start.py"
     ),
     "warden/emitter/": "__init__.py thin_workflows.py",
     "warden/engine/": (
@@ -44,14 +45,14 @@ _GROUPS = {
         "engineering_daily.py engineering_source.py git_source.py github.py isolation.py linux_sandbox.py "
         "notify.py registry.py runtime.py services.py sources.py store.py worker.py"
     ),
-    "warden/web/": "app.css app.js details.js favicon.svg index.html ui.js ops.css ops.js",
+    "warden/web/": "app.css app.js details.js favicon.svg index.html ui.js ops.css ops.js promotion.css promotion.js",
     "tests/": (
         "test_api_and_watch.py test_config_and_engine.py test_control_plane.py test_start.py test_project_icon.py "
         "test_fleet_longitudinal.py test_github_observer.py test_ledger_service.py test_local_observation.py "
         "test_patch_check.py test_review_races.py test_workflow_cli.py "
         "test_ops_agy.py test_ops_api.py test_ops_commands.py test_ops_engineering_cli.py "
         "test_ops_engineering.py test_ops_github.py test_ops_installer.py test_ops_linux_sandbox.py "
-        "test_ops_services.py test_ops_runtime.py test_ops_windows.py test_ops_daily.py test_ops_system_node.py"
+        "test_ops_services.py test_ops_runtime.py test_ops_windows.py test_ops_daily.py test_ops_system_node.py test_promotion.py"
     ),
 }
 FILES = sorted(prefix + name for prefix, names in _GROUPS.items() for name in names.split())
