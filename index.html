@@ -4,34 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1c24">
-<meta name="description" content="Warden is an open-source local maintenance console for solo developers. Follow a broken link across two Git commits and see how the same ticket keeps its history.">
-<meta property="og:title" content="Warden — Two commits. One ticket.">
-<meta property="og:description" content="Run a disposable Git demo, watch a 40-second film, or replay six checks in your browser. No token or model key required.">
+<meta name="description" content="Manage your Git projects and track each release from draft to publication receipt on your own computer.">
+<meta property="og:title" content="Warden Alpha 2 — Did the post go live?">
+<meta property="og:description" content="Watch a release go from draft to review in 24 seconds. Try a local campaign with no social account.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://avalon-relaydesk.github.io/warden/cover-en.jpg">
+<meta property="og:image" content="https://avalon-relaydesk.github.io/warden/alpha2/cover-en.jpg">
 <meta property="og:url" content="https://avalon-relaydesk.github.io/warden/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<title>Warden — Two commits. One ticket.</title>
+<title>Warden Alpha 2 — Did the post go live?</title>
 </head>
 <body>
 <header><div class="wrap bar">
 <a class="brand" href="#home"><img src="favicon.svg" alt="">Warden</a>
-<nav><a href="#replay" data-zh="复现实验">Replay</a><a href="#start" data-zh="上手">Quick start</a><a class="repo" href="https://github.com/avalon-relaydesk/warden">GitHub ↗</a><button id="lang" type="button" lang="zh-CN">中文</button></nav>
+<nav><a href="#launch" data-zh="发布演练">Campaign</a><a href="#replay" data-zh="复现实验">Replay</a><a href="#start" data-zh="上手">Quick start</a><a class="repo" href="https://github.com/avalon-relaydesk/warden">GitHub ↗</a><button id="lang" type="button" lang="zh-CN">中文</button></nav>
 </div></header>
 <main id="home">
 <div class="hero wrap">
 <section>
-<h1><span data-zh="两次提交，">Two commits.</span><br><span data-zh="一张工单。">One ticket.</span></h1>
-<p data-zh="Warden 帮个人开发者在本机巡检多个 Git 仓库。一个断链遇上无关提交，检查结果记入同一张工单，最后由你确认归档。">Warden helps solo developers monitor Git projects locally. Break a README link, then edit an unrelated note. Both checks stay on one ticket for you to review.</p>
-<div class="actions"><a class="primary" href="#start" data-zh="本机试用">Try Warden locally</a><button data-play="guide" class="more" data-zh="两分钟教程">2-minute tutorial</button></div>
+<div class="kicker">WARDEN  /  0.4.0 ALPHA 2</div>
+<h1><span data-zh="代码发版了，">Code shipped.</span><br><span data-zh="帖子呢？">Post live?</span></h1>
+<p data-zh="在本机管理代码和发布记录。打开投稿页后突然有事离开？回来就能看到哪条稿件还在等回执。">You open three posting tabs, then get interrupted. Warden keeps drafts, reviews and receipts with each Git release so you can pick up where you left off.</p>
+<div class="actions"><a class="primary" href="https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.2" data-zh="下载 Alpha 2">Get Alpha 2</a><a href="#launch" class="more" data-zh="试试发布流程 ↓">Try the workflow ↓</a></div>
 </section>
-<button data-play="demo" class="poster"><img src="press.jpg" width="1570" height="884" alt=""><span class="watch"><i></i><span data-zh="播放 40 秒短片">Play 40-second film</span></span></button>
+<button data-play="publishing" class="poster"><img id="promocover" src="alpha2/cover-en.jpg" width="1600" height="900" alt=""><span class="watch"><i></i><span data-zh="播放 24 秒演示">Play 24-second demo</span></span></button>
 </div>
+<section class="flow" id="launch"><div class="wrap area">
+<div class="flowgrid">
+<div><div class="kicker" data-zh="浏览器内模拟  /  不会发帖">INTERACTIVE EXAMPLE  /  OFFLINE</div>
+<h2 data-zh="关掉标签页之前">Before you close the tab</h2>
+<p data-zh="试着复核示例稿，改一个词，再登记回执。你随时能看出这条帖子的进度。演练只在页面内运行。">Review the sample draft. Change a word and watch the review expire. Then follow the handoff to a receipt. This example never contacts a social network.</p>
+<p data-zh="22 个网页入口。可选的 X 和 YouTube 直连需要独立授权，目前只完成模拟测试。">22 web destinations. The optional X and YouTube clients need separate authorization and have only been tested with simulated responses.</p>
+<a class="manual" href="https://github.com/avalon-relaydesk/warden/blob/v0.4.0-alpha.2/docs/publishing/README.md" data-zh="在本机启用推广发布 ↗">Set up local publishing ↗</a></div>
+<div class="example"><div class="top"><b>Meadow / v1.2</b><span id="rev"></span></div>
+<blockquote id="line"></blockquote><div class="rule"></div>
+<div aria-live="polite"><b id="status"></b><p id="hint"></p></div>
+<div class="controls"><button id="action"></button><button id="edit"></button><button id="reset" data-zh="重来">Reset</button></div>
+</div></div></div></section>
 <section class="paper" id="replay"><div class="wrap area">
-<div class="head"><div><h2 data-zh="跟着这张工单走一遍">Follow the ticket</h2><p data-zh="这六步取自临时仓库的本机验收。选择一步查看当时的结果。">Six checks, recorded in a temporary Git repository. Pick a step to see what changed.</p></div><a class="script" href="https://github.com/avalon-relaydesk/warden/blob/v0.4.0-alpha.1/operations/standalone/check_first_project.py" data-zh="查看演练脚本 ↗">Read the test script ↗</a></div>
+<div class="head"><div><h2 data-zh="跟着这张工单走一遍">Follow the ticket</h2><p data-zh="这六步取自临时仓库的本机验收。选择一步查看当时的结果。">Six checks, recorded in a temporary Git repository. Pick a step to see what changed.</p></div><a class="script" href="https://github.com/avalon-relaydesk/warden/blob/v0.4.0-alpha.2/operations/standalone/check_first_project.py" data-zh="查看演练脚本 ↗">Read the test script ↗</a></div>
 <div class="replay">
 <ol id="steps"></ol>
 <div class="receipt" aria-live="polite">
@@ -39,17 +52,17 @@
 <h3 id="detail"></h3><p id="explain"></p>
 <dl><div><dt data-zh="新增工单">New tickets</dt><dd id="new"></dd></div><div><dt data-zh="待复核">Awaiting review</dt><dd id="pending"></dd></div><div><dt data-zh="归档">Archived</dt><dd id="archived"></dd></div></dl>
 </div>
-</div></div></section>
-<section id="start" class="wrap area">
-<h2 data-zh="在自己的电脑上试一遍">Try the disposable demo</h2>
+</div><div class="actions"><button class="more" data-play="demo" data-zh="40 秒工单短片">40-second ticket film</button><button class="more" data-play="guide" data-zh="两分钟本机实操">2-minute Git walkthrough</button></div></div></section>
+<section id="start"  class="wrap area">
+<h2 data-zh="在本机试用代码巡检">Try the Git demo</h2>
 <p data-zh="准备 Git 和 Python 3.12 或更新版本。示例无需密钥，也不会接入你的真实项目。">Use Git and Python 3.12 or newer. No account, API key or existing project is needed.</p>
 <div class="terminal"><pre><code id="cmd">git clone --single-branch https://github.com/avalon-relaydesk/warden.git
 cd warden
 python -m warden start --once</code></pre><button id="copy" data-zh="复制命令">Copy commands</button></div>
 <p data-zh="一次性示例会显示一项待复核任务。运行 python -m warden start 可打开中文界面。终端内按 Ctrl+C 停止。">Expect one item needing review. Run python -m warden start to open the console, currently in Chinese. Press Ctrl+C in the terminal to stop.</p>
-<div class="actions"><a class="primary" href="https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.1" data-zh="下载 Alpha 版">Download the Alpha</a><a class="more" id="manual" href="https://github.com/avalon-relaydesk/warden#watch-two-projects-together" data-zh="多项目配置 ↗">Watch multiple repos ↗</a></div>
+<div class="actions"><a class="primary" href="https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.2" data-zh="下载 Alpha 版">Download the Alpha</a><a class="more" id="manual" href="https://github.com/avalon-relaydesk/warden#watch-two-projects-together" data-zh="多项目配置 ↗">Watch multiple repos ↗</a></div>
 </section></main>
-<footer><div class="wrap bar"><span>Warden 0.4.0 Alpha 1</span><a href="https://github.com/avalon-relaydesk/warden/blob/main/LICENSE">AGPL-3.0-or-later</a><a href="https://github.com/avalon-relaydesk/warden/issues" data-zh="反馈问题 ↗">Give feedback ↗</a></div></footer>
-<dialog id="cinema"><div class="row"><b id="filmname">Warden</b><button type="button" id="close" data-zh="关闭">Close</button></div><video controls playsinline preload="none"></video><div class="row"><small data-zh="三维示意和本机测试画面。含 AI 辅助制作及合成配乐。">3D illustration and local test footage. AI-assisted production and synthetic score.</small><a id="download" data-zh="下载视频 ↗">Download MP4 ↗</a></div></dialog>
-<noscript>JavaScript is optional for the command-line demo. <a href="https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.1">Get the videos and software on GitHub.</a></noscript>
+<footer><div class="wrap bar"><span>Warden 0.4.0 Alpha 2</span><a href="https://github.com/avalon-relaydesk/warden/blob/main/LICENSE">AGPL-3.0-or-later</a><a href="https://github.com/avalon-relaydesk/warden/issues" data-zh="反馈问题 ↗">Give feedback ↗</a></div></footer>
+<dialog id="cinema"><div class="row"><b id="filmname">Warden</b><button type="button" id="close" data-zh="关闭">Close</button></div><video controls playsinline preload="none"></video><div class="row"><small data-zh="本机测试画面与动画示意。含 AI 辅助制作及合成配乐。">Animation and local test footage. AI-assisted production and synthetic score.</small><a id="download" data-zh="下载视频 ↗">Download MP4 ↗</a></div></dialog>
+<noscript>JavaScript is optional for the command-line demo. <a href="https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.2">Get the videos and software on GitHub.</a></noscript>
 <script src="demo.js"></script></body></html>

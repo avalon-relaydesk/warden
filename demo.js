@@ -21,9 +21,33 @@ function choose(i){
  $('explain').textContent=v[zh?5:4]
  for (const [i,k] of ['new','pending','archived'].entries())$(k).textContent=v[i+6]
 }
+let phase=0,revision=1
+function renderExample(){
+ const t=(en,cn)=>zh?cn:en
+ const phases=[
+   [t('Draft','草稿'),revision>1?t('The edit cleared the earlier review. Check this version again.','文案改了，上一版的复核失效了。请再次确认。'):t('Read the sample before you mark it ready.','读完示例，再确认这版可以交接。'),t('Review draft','确认稿件')],
+   [t('Reviewed','已复核'),t('Try editing one word, or simulate opening the editor.','试着改一个词，或模拟打开投稿页。'),t('Simulate handoff','模拟交接')],
+   [t('Awaiting evidence','待回填'),t('Opening the editor leaves the outcome unknown. Add a sample receipt.','打开投稿页后，结果仍然未知。试着登记一份模拟回执。'),t('Add sample receipt','登记模拟回执')],
+   [t('Recorded · demo 014','已登记 · 模拟回执 014'),t('This entry is locked. The demo made no real submission.','这条记录已锁定。本次演练没有对外发帖。'),t('Locked','已锁定')]]
+ const [label,note,action]=phases[phase];
+ $('line').textContent=revision%2?t('Save your route. Open it offline on the trail.','保存出行路线，徒步时也能离线查看。'):t('Save your map. Open it offline on the trail.','保存出行地图，徒步时也能离线查看。')
+ $('rev').textContent=t('Draft ','稿件版本 ')+revision
+ $('status').textContent=label
+ $('status').dataset.done=String(phase===3)
+ $('hint').textContent=note
+ $('action').textContent=action
+ $('action').disabled=phase===3
+ $('edit').hidden=phase>1
+ $('edit').textContent=t('Edit one word','改一个词')
+}
+$('action').onclick=()=>{phase=Math.min(3,phase+1);renderExample()}
+$('reset').onclick=()=>{phase=0;revision=1;renderExample()}
+$('edit').onclick=()=>{if(phase<2){phase=0;revision++;renderExample()}}
 function translate(){
  document.documentElement.lang=zh?'zh-CN':'en'
- document.title=zh?'Warden — 两次提交，一张工单。':'Warden — Two commits. One ticket.'
+ document.title=zh?'Warden Alpha 2 — 代码发版了，帖子呢？':'Warden Alpha 2 — Did the post go live?'
+ $('promocover').src='alpha2/cover-'+(zh?'zh-CN':'en')+'.jpg'
+ renderExample()
  for(const [el,en] of fields)el.textContent=zh?el.dataset.zh:en
  $('lang').textContent=zh?'English':'中文'
  $('lang').lang=zh?'en':'zh-CN'
@@ -41,14 +65,15 @@ translate()
 const player=document.querySelector('video'),modal=$('cinema')
 for(const b of document.querySelectorAll('[data-play]')){
  b.onclick=()=>{
-   const vertical=b.dataset.play==='demo' && matchMedia('(max-width: 700px) and (orientation: portrait)').matches
+   const publishing=b.dataset.play==='publishing'
+   const vertical=(publishing||b.dataset.play==='demo') && matchMedia('(max-width: 700px) and (orientation: portrait)').matches
    modal.dataset.vertical=String(vertical)
-   const clip=(vertical?'warden-vertical':b.dataset.play)+'-'+(zh?'zh-CN':'en')
+   const clip=(vertical?(publishing?'publishing-vertical':'warden-vertical'):b.dataset.play)+'-'+(zh?'zh-CN':'en')
    $('filmname').textContent=b.textContent
-   $('download').href=player.src=path+clip+'.mp4'
+   $('download').href=player.src=(publishing?base+'/releases/download/v0.4.0-alpha.2/':path)+clip+'.mp4'
    player.replaceChildren()
    const track=document.createElement('track')
-   track.kind='captions';track.label=zh?'中文':'English';track.srclang=zh?'zh-CN':'en';track.src=clip+'.vtt'
+   track.kind='captions';track.label=zh?'中文':'English';track.srclang=zh?'zh-CN':'en';track.src=(publishing?'alpha2/':'')+clip+'.vtt'
    player.append(track)
    modal.showModal()
    player.play().catch(()=>{})

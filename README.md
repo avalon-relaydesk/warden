@@ -1,7 +1,7 @@
-# Warden launch artwork
+# Warden Alpha 2 campaign demo
 
-The [Warden source and quick start](https://github.com/avalon-relaydesk/warden) are on the main branch. [Download the short demo and tutorial](https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.1).
+[Watch the 24-second release demo](https://avalon-relaydesk.github.io/warden/) · [中文演示](https://avalon-relaydesk.github.io/warden/?lang=zh) · [Download Alpha 2](https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.2)
 
-The ticket press is a 3D illustration. The console views are from a local run with a synthetic repository. The current console is in Chinese. Screens are shown with English captions.
+The campaign example runs in the page using synthetic data. Closing or reloading the page resets it. The short films show an installed Warden console with a simulated submission. The older ticket replay remains available alongside the original [Alpha 1 videos](https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.1).
 
-Warden Contributors, 2026. The source distribution's [license](https://github.com/avalon-relaydesk/warden/blob/main/LICENSE) and [notices](https://github.com/avalon-relaydesk/warden/blob/main/THIRD_PARTY.md) apply. No project account or production data is shown.
+The source and [publishing guide](https://github.com/avalon-relaydesk/warden/blob/v0.4.0-alpha.2/docs/publishing/README.md) are in the project repository. The [license](https://github.com/avalon-relaydesk/warden/blob/main/LICENSE) and [notices](https://github.com/avalon-relaydesk/warden/blob/main/THIRD_PARTY.md) apply. Warden Contributors, 2026.
