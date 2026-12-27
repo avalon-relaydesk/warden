@@ -30,3 +30,12 @@ warden --config warden.local.json jobs resolve JOB_ID --decision resolved --note
 在服务停止后完整备份本机登记与其 state_dir，保留旧环境和对应源码。先在独立虚拟环境和副本上验证新版本。需要回退时恢复成对的旧版与备份。请勿让旧版本直接打开已迁移的数据。早期版本的旧工单保留原记录。仅当项目、提交、旧观测标识和单个断链均能核实时沿用旧工单。跨版本、多处目标或覆盖不完整的旧记录需人工复核。
 
 在安装它的虚拟环境里运行 `python -m pip uninstall warden-control-plane`。配置、历史和受管 Git 仓库不会随 wheel 一起删除。按需在本地单独处理历史，注意它可能包含私人信息。
+
+
+## Worked example: partial Markdown coverage
+
+Imagine a disposable repository in observe mode with a broken link in `docs/guide.md`. The link is fixed and committed, but a later commit adds enough Markdown files that `docs/guide.md` is outside the first 40 eligible files in sorted order. A scan that reports no new broken links is not proof that the earlier finding has recovered: the document was not rechecked.
+
+Even if the document is within the window and its link is now valid, a scan with `partial` status cannot establish recovery. Check the committed fix on the registered branch and the daily scan status and coverage. Once a non-partial scan (`healthy` or `attention`) has successfully rechecked the document without finding that link, the existing ticket can show recovery pending confirmation. Review the evidence before resolving it. Do not treat missing or unreadable documents as a successful recheck.
+
+中文摘要：日常检查最多覆盖按顺序排列的 40 份 Markdown 文档。超出范围、文件无法读取或扫描状态为 `partial` 时，不应将未再次发现的断链视为已恢复。确认已提交的修复，并在完整复查后核对工单证据，再决定是否关闭。
