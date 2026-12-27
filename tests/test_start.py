@@ -34,6 +34,10 @@ class FirstRunTests(unittest.TestCase):
         with first_run(None) as (cfg, data):
             self.assertEqual(data["counts"]["needs_review"], 1)
             self.assertTrue(cfg.config_path.exists())
+            cp = WardenControlPlane(cfg)
+            self.assertEqual(cp.get_fleet()["review"], {"pending": 1, "ready": 0, "scheduled": []})
+            cp.ops.queue.beat("scheduler", cp.ops.pump.instance, "running")
+            self.assertEqual(cp.get_fleet()["review"]["scheduled"], [data["target"]])
         self.assertFalse(cfg.config_path.exists())
 
     def test_real_path_isolated_across_branches_and_brief_is_passive(self):

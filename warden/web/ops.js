@@ -360,6 +360,8 @@ export async function renderOperations(registry,signal,refresh) {
   }
   const total=(...names)=>names.reduce((n,k)=>n+(data.counts[k]||0),0);
   const roles=[['scheduler','调度器'],['worker','工程执行器']].map(([id,label])=>{
+    if(id==='worker' && data.projects.every(t=>t.mode==='observe'))
+      return h('span','', '只读观察 · 无需执行器');
     const p=data.processes[id], alive=p?.alive && p.state!=='degraded';
     const partial=alive && p.covered_targets && data.projects.some(t=>t.mode!=='observe'&&!p.covered_targets.includes(t.id));
     return h('span',alive&&!partial?'op-live':'op-missing',h('i'),label+' '+(partial?'仅部分项目':

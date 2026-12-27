@@ -57,7 +57,24 @@ class WardenControlPlane:
         return cls(load_warden_config(config_path))
 
     def get_fleet(self) -> dict:
-        return self.fleet.summary() | {"watch": self.watch.status()}
+        from warden.observer.worker import ConfigChanged
+        view = self.fleet.summary() | {"watch": self.watch.status()}
+        if self.config.operations.get("enabled") and not view.get("restart_required"):
+            try:
+                # Never mix worktree gate results with unreviewed operations tickets.
+                data = self.ops.queue.dashboard(limit=1)
+                scheduler = data["processes"].get("scheduler", {})
+                live = scheduler.get("alive") and scheduler.get("state") != "degraded"
+                view["review"] = {
+                    "pending": sum(data["counts"].get(k, 0) for k in
+                                   ("pending_approval", "needs_review", "unknown", "failed")),
+                    "ready": data["counts"].get("ready", 0),
+                    "scheduled": sorted(tid for tid, name in self.ops.pump.catalog
+                                        if live and name == "gate"),
+                }
+            except (ConfigChanged, sqlite3.Error, OSError, ValueError, KeyError):
+                view["review"] = None
+        return view
 
     def _optional_ledger(self, target_id: str) -> tuple[dict | None, str | None]:
         """An unavailable simulation must not hide a saved inspection or prevent other tools loading."""

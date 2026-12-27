@@ -326,3 +326,11 @@ dialog>.panel-heading{padding:16px 24px;margin:0;border-bottom:1px solid var(--l
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 #rail .source{font-size:12px;color:inherit;opacity:.8;margin:8px 20px;display:block}#navigation summary{cursor:pointer}
+
+.review-link{display:block;text-decoration:none;color:inherit;border-radius:12px}
+.review-band{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;background:#fff;border:1px solid #dbe3ec;padding:14px 20px;border-radius:12px;font-size:13px}
+.review-link:hover .review-band{border-color:#9eb2e8}
+.review-more,.review-flag{display:flex;align-items:center;gap:8px;font-weight:600}
+.review-flag svg{color:#167b73}
+.review-more{margin-left:auto;color:#2458cf}
+@media(max-width:640px){.review-band{padding:12px;gap:10px}.review-flag{width:100%}}

@@ -68,9 +68,10 @@ function nav() {
       host.append(extra);
     }
   }
-  const watch=registry.watch;
-  const service = btn(h('span','',h('strong','',watchNames[watch.state]),h('small','','本地工作树巡检')) ,
-    showWatch,'service',watch.alive ? 'pulse':'terminal');
+  const watch=registry.watch, scheduled=registry.review?.scheduled?.length;
+  const service = btn(h('span','',h('strong','',scheduled?'调度器在线':watchNames[watch.state]),
+    h('small','',scheduled?'定时复查 '+scheduled+' 个项目':'本地工作树巡检')),
+    showWatch,'service',scheduled || watch.alive ? 'pulse':'terminal');
   service.append(icon('chevron',15));
   $('service').replaceChildren(service);
   $('breadcrumbs').replaceChildren(link('工作区','#/fleet','crumb'), icon('chevron',14),
@@ -90,7 +91,9 @@ function showWatch() {
     ['常规间隔',c.base_hours+' 小时'],['单次超时',c.timeout_seconds+' 秒'],['每项目留存',c.retention+' 次'],
   ]));
   if (w.last_round) body.append(hint('最近一轮执行 '+w.last_round.executed+' 项，完成于 '+stamp(w.last_round.completed_at)+'。'));
-  if (w.state==='off') {
+  if (registry.review?.scheduled?.length)
+    body.append(hint('运维调度器正在自动复查已登记的工作树，其他项目仍按本机巡检设置执行。'));
+  else if (w.state==='off') {
     const base=registry.launch.registry;
     if (base) body.append(h('p','','若已有值守进程，请先将其关闭。在启动服务的目录执行以下命令。'),
       snippet(launcher()+' --config '+base+' serve --watch --port 0'));
@@ -145,7 +148,7 @@ function resultTag(p) {
 function timeline(p) {
   const f=p.last, c=registry.maintenance;
   if (!f) return empty(p.action);
-  const watch=registry.watch.alive && !registry.restart_required;
+  const watch=(registry.watch.alive || registry.review?.scheduled?.includes(p.id)) && !registry.restart_required;
   const strip=h('div','schedule',
     h('div','',h('span','muted','最近一次'), h('strong','time',stamp(f.audited_at,'time')),h('small','',stamp(f.audited_at).split(' ')[0])),
     h('div','interval',h('span','',f.interval_hours+' 小时'), h('div','track'), h('small','',c.adaptive?'自适应间隔':'固定间隔')),
@@ -206,7 +209,7 @@ function renderFleet() {
   const tools=h('div','tools',filters,h('label','search',icon('search',17),search));
   const body=h('div','fleet-body'), focus=h('div','');
   const tabs = {
-    all:['全部',()=>true], issues:['需处理',p=>['blocked','unavailable'].includes(p.status)],
+    all:['全部',()=>true], issues:['工作树异常',p=>['blocked','unavailable'].includes(p.status)],
     due:['已到期',p=>p.due], disabled:['已停用',p=>!p.enabled],
   };
   function draw() {
@@ -249,7 +252,16 @@ function renderFleet() {
   draw();
   const footer=h('div','table-foot',h('span','',icon('lock',14),'本地快照 · 目标仓库只读'),
     link('接入项目','#/connect','button text','plus'));
-  const jobs = reg.operations_supported ? [link('查看日常检查、待复核问题与恢复记录','#/ops','subtle','pulse')] : [];
+  const jobs = [];
+  if (reg.review) {
+    const {pending,ready}=reg.review;
+    const status= h('div','review-band',h('span','review-flag',icon('pulse',18),'日常检查与任务'),
+      tag(pending?'due':'healthy',pending+' 项待人工处理'),
+      h('span','muted',ready+' 个候选补丁'),h('span','review-more','查看任务队列',icon('chevron',15)));
+    jobs.push(link(status,'#/ops','review-link'));
+  } else if (reg.review===null) {
+    jobs.push(link('暂时无法读取任务，打开队列检查状态','#/ops','review-link','pulse'));
+  }
   return [header,...jobs,h('section','panel fleet-panel',tools,body,footer),focus];
 }
 function connect() {
@@ -455,7 +467,7 @@ async function draw(changed=false) {
   }
 }
 function version(data) {
-  return JSON.stringify([data.restart_required,data.watch.state,
+  return JSON.stringify([data.restart_required,data.watch.state,data.review,
     data.projects.map(p=>[p.id,p.busy,p.due,p.last?.snapshot_id])]);
 }
 async function refresh(force=false,afterRun=false) {
