@@ -1,0 +1,133 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:01.590
+A link breaks.
+
+2
+00:00:01.590 --> 00:00:03.150
+Warden flags it.
+
+3
+00:00:03.150 --> 00:00:05.950
+README.md points to a missing file.
+
+4
+00:00:05.950 --> 00:00:08.450
+One commit. One ticket.
+
+5
+00:00:08.450 --> 00:00:10.000
+Next commit…
+
+6
+00:00:10.000 --> 00:00:12.800
+Only note.txt changed.
+
+7
+00:00:12.800 --> 00:00:16.000
+Same broken link. Still one ticket.
+
+8
+00:00:16.000 --> 00:00:19.000
+The worktree passes its check.
+
+9
+00:00:19.000 --> 00:00:22.000
+The task queue still shows the broken link.
+
+10
+00:00:22.000 --> 00:00:24.000
+What would close the ticket?
+
+11
+00:00:24.000 --> 00:00:26.000
+Commit the corrected link.
+
+12
+00:00:26.000 --> 00:00:28.000
+Warden checks the document again.
+
+13
+00:00:28.000 --> 00:00:31.000
+Recovered. Waiting for review.
+
+14
+00:00:31.000 --> 00:00:32.550
+You confirm.
+
+15
+00:00:32.550 --> 00:00:35.000
+One ticket, now archived.
+
+16
+00:00:35.000 --> 00:00:37.500
+Try the local demo with warden start --once.
+
+17
+00:00:37.500 --> 00:00:40.000
+Observe a local Git project with Warden.
+
+18
+00:00:40.000 --> 00:00:45.000
+Clone Warden and select the release tag.
+
+19
+00:00:45.000 --> 00:00:50.000
+Activate the environment for your system.
+
+20
+00:00:50.000 --> 00:00:55.000
+Install from the source folder.
+
+21
+00:00:55.000 --> 00:01:00.000
+One ticket, no queued model work.
+
+22
+00:01:00.000 --> 00:01:05.000
+Follow the address in your terminal. Stop with Ctrl+C.
+
+23
+00:01:05.000 --> 00:01:10.000
+The script makes its own temporary project.
+
+24
+00:01:10.000 --> 00:01:15.000
+The file exists. No ticket opens.
+
+25
+00:01:15.000 --> 00:01:20.000
+The link now points to a missing file.
+
+26
+00:01:20.000 --> 00:01:25.000
+The ticket stays open. No duplicate.
+
+27
+00:01:25.000 --> 00:01:30.000
+Same broken link. No second ticket.
+
+28
+00:01:30.000 --> 00:01:35.000
+The check is healthy. One item still needs review.
+
+29
+00:01:35.000 --> 00:01:40.000
+A partial scan cannot confirm a fix.
+
+30
+00:01:40.000 --> 00:01:45.000
+The demo explicitly confirms the outcome.
+
+31
+00:01:45.000 --> 00:01:50.000
+Observation left the test worktree unchanged.
+
+32
+00:01:50.000 --> 00:01:55.000
+History stays outside the project.
+
+33
+00:01:55.000 --> 00:02:00.000
+Feedback welcome in English or Chinese.

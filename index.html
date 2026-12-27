@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1c24">
+<meta name="description" content="Warden is an open-source local maintenance console for solo developers. Follow a broken link across two Git commits and see how the same ticket keeps its history.">
+<meta property="og:title" content="Warden — Two commits. One ticket.">
+<meta property="og:description" content="Run a disposable Git demo, watch a 40-second film, or replay six checks in your browser. No token or model key required.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://avalon-relaydesk.github.io/warden/cover-en.jpg">
+<meta property="og:url" content="https://avalon-relaydesk.github.io/warden/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<title>Warden — Two commits. One ticket.</title>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="#home"><img src="favicon.svg" alt="">Warden</a>
+<nav><a href="#replay" data-zh="复现实验">Replay</a><a href="#start" data-zh="上手">Quick start</a><a class="repo" href="https://github.com/avalon-relaydesk/warden">GitHub ↗</a><button id="lang" type="button" lang="zh-CN">中文</button></nav>
+</div></header>
+<main id="home">
+<div class="hero wrap">
+<section>
+<h1><span data-zh="两次提交，">Two commits.</span><br><span data-zh="一张工单。">One ticket.</span></h1>
+<p data-zh="Warden 帮个人开发者在本机巡检多个 Git 仓库。一个断链遇上无关提交，检查结果记入同一张工单，最后由你确认归档。">Warden helps solo developers monitor Git projects locally. Break a README link, then edit an unrelated note. Both checks stay on one ticket for you to review.</p>
+<div class="actions"><a class="primary" href="#start" data-zh="本机试用">Try Warden locally</a><button data-play="guide" class="more" data-zh="两分钟教程">2-minute tutorial</button></div>
+</section>
+<button data-play="demo" class="poster"><img src="press.jpg" width="1570" height="884" alt=""><span class="watch"><i></i><span data-zh="播放 40 秒短片">Play 40-second film</span></span></button>
+</div>
+<section class="paper" id="replay"><div class="wrap area">
+<div class="head"><div><h2 data-zh="跟着这张工单走一遍">Follow the ticket</h2><p data-zh="这六步取自临时仓库的本机验收。选择一步查看当时的结果。">Six checks, recorded in a temporary Git repository. Pick a step to see what changed.</p></div><a class="script" href="https://github.com/avalon-relaydesk/warden/blob/v0.4.0-alpha.1/operations/standalone/check_first_project.py" data-zh="查看演练脚本 ↗">Read the test script ↗</a></div>
+<div class="replay">
+<ol id="steps"></ol>
+<div class="receipt" aria-live="polite">
+<div class="row"><b id="state"></b><span id="count"></span></div>
+<h3 id="detail"></h3><p id="explain"></p>
+<dl><div><dt data-zh="新增工单">New tickets</dt><dd id="new"></dd></div><div><dt data-zh="待复核">Awaiting review</dt><dd id="pending"></dd></div><div><dt data-zh="归档">Archived</dt><dd id="archived"></dd></div></dl>
+</div>
+</div></div></section>
+<section id="start" class="wrap area">
+<h2 data-zh="在自己的电脑上试一遍">Try the disposable demo</h2>
+<p data-zh="准备 Git 和 Python 3.12 或更新版本。示例无需密钥，也不会接入你的真实项目。">Use Git and Python 3.12 or newer. No account, API key or existing project is needed.</p>
+<div class="terminal"><pre><code id="cmd">git clone --single-branch https://github.com/avalon-relaydesk/warden.git
+cd warden
+python -m warden start --once</code></pre><button id="copy" data-zh="复制命令">Copy commands</button></div>
+<p data-zh="一次性示例会显示一项待复核任务。运行 python -m warden start 可打开中文界面。终端内按 Ctrl+C 停止。">Expect one item needing review. Run python -m warden start to open the console, currently in Chinese. Press Ctrl+C in the terminal to stop.</p>
+<div class="actions"><a class="primary" href="https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.1" data-zh="下载 Alpha 版">Download the Alpha</a><a class="more" id="manual" href="https://github.com/avalon-relaydesk/warden#watch-two-projects-together" data-zh="多项目配置 ↗">Watch multiple repos ↗</a></div>
+</section></main>
+<footer><div class="wrap bar"><span>Warden 0.4.0 Alpha 1</span><a href="https://github.com/avalon-relaydesk/warden/blob/main/LICENSE">AGPL-3.0-or-later</a><a href="https://github.com/avalon-relaydesk/warden/issues" data-zh="反馈问题 ↗">Give feedback ↗</a></div></footer>
+<dialog id="cinema"><div class="row"><b id="filmname">Warden</b><button type="button" id="close" data-zh="关闭">Close</button></div><video controls playsinline preload="none"></video><div class="row"><small data-zh="三维示意和本机测试画面。含 AI 辅助制作及合成配乐。">3D illustration and local test footage. AI-assisted production and synthetic score.</small><a id="download" data-zh="下载视频 ↗">Download MP4 ↗</a></div></dialog>
+<noscript>JavaScript is optional for the command-line demo. <a href="https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.1">Get the videos and software on GitHub.</a></noscript>
+<script src="demo.js"></script></body></html>
