@@ -171,10 +171,34 @@ def _on_service(ops, db, tid, name, result, now):
     })
 
 
+def _single_legacy_link(ops, db, tid, previous, result, now):
+    """Adopt only a provable one-to-one 0.3 observation. Titles are not identifiers."""
+    sha = result["state"]["base_sha"]
+    events = result.get("events", [])
+    if ("link_issues" in previous or previous.get("base_sha") != sha or result["status"] != "attention"
+            or len(events) != 1 or not events[0].get("legacy_key")):
+        return {}
+    event = events[0]
+    row = db.execute("""SELECT * FROM ops_jobs WHERE binding=? AND target_id=? AND dedup=?
+                        AND origin='daily' AND kind='diagnose' AND base_sha=? AND attempt=0
+                        AND status IN ('needs_review','archived')""",
+                     (ops.keys[tid], tid, digest(tid, "daily", event["legacy_key"]), sha)).fetchone()
+    if not row:
+        return {}
+    if row["status"] == "needs_review":
+        data = json.loads(row["result"])
+        data.setdefault("evidence", {}).update(observation="open", latest_sha=sha,
+                                                latest_line=event["line"], observations=1)
+        db.execute("UPDATE ops_jobs SET result=?,updated=? WHERE id=?", (dump(data), now, row["id"]))
+        ops.queue.step(db, row["id"], now, row["status"], f"已核对旧版同一提交的唯一断链 · {sha}")
+    return {event["finding_id"]: {"id": row["id"], "doc": event["document"]}}
+
+
 def _observed_links(ops, db, tid, previous, result, now):
     """Keep observation history and cursor in the same lease transaction as the job."""
     binding = ops.keys[tid]
     active = dict(previous.get("link_issues", {}))
+    active.update(_single_legacy_link(ops, db, tid, previous, result, now))
     seen, created = {}, []
     sha = result["state"]["base_sha"]
     for event in result.get("events", []):

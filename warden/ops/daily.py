@@ -230,7 +230,8 @@ def inspect_commit(target, project, sha: str, *, bare=False, latest=None) -> dic
                                                document=digest(doc), kind="daily", priority=35,
                                                title=f"{doc} · 相对链接失效 · {ident[:8]}",
                                                context=f"检查 {doc} 首次发现时第 {line} 行的链接。标识 {ident[:8]}。",
-                                               line=line,
+                                               line=line, legacy_key=digest("daily", sha, [
+                                                   f"{doc} 有 {len(missing)} 处相对链接失效"]),
                                                base_sha=sha))
             checked.add(digest(doc))
         except (ValueError, UnicodeError, RecursionError):

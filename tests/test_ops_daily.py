@@ -109,6 +109,40 @@ class DailyTests(unittest.TestCase):
         self.assertEqual(self.ops.queue.get(again)["status"], "archived")
         self.agent.assert_not_called()
 
+    def legacy_job(self, count=1):
+        old = daily.digest("daily", SHA, [f"{DOC} 有 {count} 处相对链接失效"])
+        with self.ops.queue.transaction() as (db, now):
+            job, _ = self.ops.queue.insert(db, now, target_id="sample", event=old,
+                                           origin="daily", kind="diagnose", base_sha=SHA,
+                                           title="检查文档链接和依赖更新", status="needs_review")
+            db.execute("INSERT INTO ops_sources(binding,name,state) VALUES(?,?,?)",
+                       (self.ops.keys["sample"], "daily", json.dumps({"base_sha": SHA})))
+        return job["id"]
+
+    def test_upgrade_reuses_only_one_verified_same_commit_observation(self):
+        self.observe("[a](x.md)")
+        original = self.legacy_job()
+        self.assertEqual(self.rescan()["new_jobs"], [])
+        self.assertEqual(self.ops.queue.get(original)["observation"], "open")
+        self.head.return_value = "b" * 40
+        self.assertEqual(self.rescan()["new_jobs"], [])
+        self.files[DOC] = ""
+        self.assertEqual(self.rescan()["new_jobs"], [])
+        self.assertEqual(self.ops.queue.get(original)["observation"], "recovered")
+
+    def test_upgrade_does_not_infer_a_match_across_commits_or_grouped_findings(self):
+        self.observe("[a](x.md) [b](y.md)")
+        original = self.legacy_job(2)
+        self.assertEqual(len(self.rescan()["new_jobs"]), 2)
+        self.assertNotIn("observation", self.ops.queue.get(original))
+
+    def test_upgrade_never_equates_a_changed_baseline_to_an_old_issue(self):
+        self.observe("[a](x.md)")
+        original = self.legacy_job()
+        self.head.return_value = "b" * 40
+        self.assertEqual(len(self.rescan()["new_jobs"]), 1)
+        self.assertNotIn("observation", self.ops.queue.get(original))
+
     def test_two_destinations_partial_check_missing_document_and_old_cursor(self):
         self.observe("[a](x.md) [b](y.md)")
         a, b = self.rescan()["new_jobs"]

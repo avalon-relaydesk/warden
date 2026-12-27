@@ -25,6 +25,6 @@ warden --config warden.local.json jobs resolve JOB_ID --decision resolved --note
 
 按 Ctrl+C 停止前台服务。请勿让同一份登记被不同版本同时调度。停止常驻服务参见 [Linux 用户部署](architecture/LINUX_DEPLOYMENT.md) 或 [Windows 节点](architecture/WINDOWS_NODE.md)。
 
-在服务停止后完整备份本机登记与其 state_dir，保留旧环境和对应源码。先在独立虚拟环境和副本上验证新版本。需要回退时恢复成对的旧版与备份。请勿让旧版本直接打开已迁移的数据。早期私有版本的旧工单保留原记录，不按标题自动合并。
+在服务停止后完整备份本机登记与其 state_dir，保留旧环境和对应源码。先在独立虚拟环境和副本上验证新版本。需要回退时恢复成对的旧版与备份。请勿让旧版本直接打开已迁移的数据。早期版本的旧工单保留原记录。仅当项目、提交、旧观测标识和单个断链均能核实时沿用旧工单。跨版本、多处目标或覆盖不完整的旧记录需人工复核。
 
 在安装它的虚拟环境里运行 `python -m pip uninstall warden-control-plane`。配置、历史和受管 Git 仓库不会随 wheel 一起删除。按需在本地单独处理历史，注意它可能包含私人信息。
