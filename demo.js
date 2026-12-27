@@ -41,7 +41,9 @@ translate()
 const player=document.querySelector('video'),modal=$('cinema')
 for(const b of document.querySelectorAll('[data-play]')){
  b.onclick=()=>{
-   const clip=b.dataset.play+'-'+(zh?'zh-CN':'en')
+   const vertical=b.dataset.play==='demo' && matchMedia('(max-width: 700px) and (orientation: portrait)').matches
+   modal.dataset.vertical=String(vertical)
+   const clip=(vertical?'warden-vertical':b.dataset.play)+'-'+(zh?'zh-CN':'en')
    $('filmname').textContent=b.textContent
    $('download').href=player.src=path+clip+'.mp4'
    player.replaceChildren()
