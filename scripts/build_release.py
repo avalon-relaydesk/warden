@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = "SHA256SUMS"
 # A new file never enters the distribution just because somebody put it in the checkout.
 _GROUPS = {
-    "": (".gitattributes .gitignore README.md warden.ps1 pyproject.toml LICENSE NOTICE REUSE.toml "
+    "": (".gitattributes .gitignore README.md README.zh-CN.md warden.ps1 pyproject.toml LICENSE NOTICE REUSE.toml "
          "CONTRIBUTING.md SECURITY.md SUPPORT.md THIRD_PARTY.md CHANGELOG.md"),
     ".github/": "PULL_REQUEST_TEMPLATE.md ISSUE_TEMPLATE/bug.md ISSUE_TEMPLATE/feature.md workflows/ci.yml",
     "examples/": "warden.example.yaml",

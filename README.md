@@ -1,78 +1,92 @@
 # Warden
 
-**一个人维护多个代码库，先看今天需要自己处理什么。**
+**See which of your Git projects needs a decision today.**
 
-Warden is a local-first maintenance console for solo developers. Track Git repositories, review recurring problems and confirm fixes without a model account or a hosted dashboard.
+Warden is a local maintenance console for solo developers. It watches your Git repositories, keeps recurring problems in one place, and lets you confirm when a fix is ready to close.
 
-[下载 Alpha](https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.1) · [上手与排障](docs/TROUBLESHOOTING.md) · [宿主接口](docs/HOSTS.md) · [贡献](CONTRIBUTING.md)
+[Download the Alpha](https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.1) · [40-second demo](https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.1/demo-en.mp4) · [2-minute walkthrough](https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.1/guide-en.mp4) · [简体中文](README.zh-CN.md)
 
-## 第一次使用
+[![Two commits. One ticket. Play the English Warden demo.](https://raw.githubusercontent.com/avalon-relaydesk/warden/c2da10b0e4bb11349dc8a529d93c9e6791ece9d7/cover-en.jpg)](https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.1/demo-en.mp4)
 
-准备 Python 3.12 或更新版本和 Git。以下命令在空目录执行。Windows 可把 `python` 换成 `py -3.12`，Linux 可换成 `python3`。
+## Try it with a disposable repository
+
+You need **Git and Python 3.12+**. The demo runs locally without a GitHub token, an AI account or Avalon. The console is currently in Chinese. The CLI can print a JSON summary with English field names.
 
 ```sh
-python -m venv .venv
+git clone --single-branch https://github.com/avalon-relaydesk/warden.git
+cd warden
+python -m warden start --once
 ```
 
-Windows PowerShell 激活 `.\.venv\Scripts\Activate.ps1`，Linux 使用 `source .venv/bin/activate`。然后安装这个版本。
+Look for `"needs_review": 1` and `"queued": 0`. The demo created a temporary Git repository with a broken Markdown link. It recorded one task and queued no model work. The demo cleans up its temporary files on normal exit.
+
+To see the console, run `python -m warden start`. Open the loopback URL printed in your terminal, then select **查看任务队列** (View task queue). Stop the server with Ctrl+C. Closing the browser leaves it running.
+
+### Install the released wheel
+
+In an activated virtual environment, install the [published build](https://github.com/avalon-relaydesk/warden/releases/tag/v0.4.0-alpha.1) and choose a local repository with at least one commit.
 
 ```sh
 python -m pip install --no-deps https://github.com/avalon-relaydesk/warden/releases/download/v0.4.0-alpha.1/warden_control_plane-0.4.0a1-py3-none-any.whl
-warden start
+warden start /path/to/your/repo
 ```
 
-打开终端打印的本机地址，进入「AI 运维」。示例仓库有意留了一处失效链接，应看到一项待复核问题。按 Ctrl+C 结束本次值守并清理正常退出的临时示例。关闭网页不会停止进程。只看一次结果可运行 `warden start --once`。
+Point Warden at the root of a local Git working tree. The first run is read-only. History lives under `~/.warden/projects/`, separate from the project. Reopen the same path and branch to resume. Switching branches gives you a separate history.
 
-**Try it in English** · Activate the virtual environment above, install the wheel and run `warden start --once`. The sample creates a real temporary Git repository with one broken link. Expect `needs_review` to be 1. Run `warden start /path/to/repo` to open the local console. The interface is currently in Chinese.
+## What happens after the first alert?
 
-## 接入自己的项目
+A README links to `docs/guide.md`, which does not exist. You commit a change to `note.txt`. The README is still broken. Should you get a second ticket?
+
+| Step in the local replay | New tickets | What you see |
+| --- | ---: | --- |
+| Start with a working link | 0 | Healthy |
+| Commit the broken link | 1 | One task needs review |
+| Recheck the same commit | 0 | The task stays open |
+| Commit an unrelated note | 0 | New evidence on the same task |
+| Commit a fix and recheck | 0 | Recovered, awaiting confirmation |
+| Confirm the outcome | 0 | One archived task |
+
+The ticket press in the video illustrates this sequence. The console screenshots and counts come from a local test using synthetic files. To repeat the six steps, install the wheel in a virtual environment, then run this command from the source checkout.
 
 ```sh
-warden start /path/to/repo
+python operations/standalone/check_first_project.py --require-one-incident
 ```
 
-选择一个已有提交的 Git 工作树根目录。Warden 观察当前分支，单独保存配置和历史到用户主目录下的 `.warden/projects/`。使用同一路径和分支可读回观察记录。它不会把文件写进受管项目。只使用信任的本地 Warden 安装和配置。不要让别人提交的项目配置决定你的执行权限。
+The replay creates its own project on a `trunk` branch and explicitly simulates the maintainer's final decision. The [test script](operations/standalone/check_first_project.py) checks that observation leaves the working tree and Git index unchanged.
 
-| 你想知道什么 | 在哪里看 |
-| --- | --- |
-| 哪个项目检查没通过，数据是否过期 | 项目巡检 → 项目详情 → 检查明细 |
-| 哪个问题持续存在，修复后是否复发 | AI 运维 → 任务队列。恢复后仍需人工确认 |
-| 怎么在多仓间切换 | 从「接入项目」生成登记命令，用独立配置明确合并 |
-| 哪些需要额外授权 | GitHub、模型、外部通知和服务操作均需分别配置 |
+In observe mode the same missing destination in the same document is tracked across unrelated commits. Warden checks up to 40 committed Markdown files at the root and under `docs/`, and records up to 100 distinct broken links per scan. It never follows the links over the network. A partial scan, an unreadable file or a missing document cannot prove recovery.
 
-### 多仓与可重复执行的命令
+## Watch two projects together
 
-在项目外新建工作目录。把路径和分支替换成你的本地值。`init` 只创建新文件，不覆盖已有登记。
+Run these commands in a private directory outside both repositories. Set the two paths and branches to match your projects. Each registration creates a new file for you to review.
 
 ```sh
 warden init --target /path/to/notes --id notes --ops-observe --branch trunk --out warden.local.json
-warden --config warden.local.json ops tick --target notes --force
-warden --config warden.local.json jobs list --target notes --json
-warden --config warden.local.json brief --target notes --json
 warden init --target /path/to/app --id app --ops-observe --branch main --merge-with warden.local.json --out warden.local-team.json
 warden --config warden.local-team.json serve --ops --port 0
 ```
 
-[停用的配置示例](examples/warden.example.yaml)只供查看策略。没有默认接入的公司、云服务或项目。只读观察不启动模型、不推送、不自动合并，也不会自动执行生产修复。
-
-## 这个 Alpha 能做什么
-
-- 本地工作树巡检、提交快照、问题历史、人工归档。日常 Markdown 检查仅扫描提交中的根目录及 `docs/` 下最多 40 份文档，每次最多登记 100 个不同断链，超限标为部分覆盖。不会打开链接。
-- 同文档指向同一缺失目标的链接在只读模式下合并。无关提交更新观测记录。完整重检并读到原文档后才能标记恢复。补丁和审批仍依赖精确版本。
-- [可选 GitHub 只读同步](docs/architecture/GITHUB_SYNC.md)、[多仓维护](docs/architecture/MAINTENANCE_RUNBOOK.md)、[服务观察](docs/architecture/SERVICE_OPS.md)。
-- [候选补丁](docs/architecture/ENGINEERING_RUNNER.md)、[模型执行](docs/architecture/AI_OPS_RUNBOOK.md)和[常驻部署](docs/architecture/LINUX_DEPLOYMENT.md)为高级功能。需自行授权、隔离、计费与复核。预算演练不是模型账单上限。
-- 本版本面向 Windows 与 Linux。本机控制台仅供本机使用。没有托管服务、手机推送承诺或自动收集使用数据。Avalon 和 Saber 均不是依赖项。
-
-## 从源码运行
+The overview separates worktree checks from pending decisions. A project can pass its checks while a ticket still awaits human review. To inspect a project from another terminal, use the same working directory and configuration.
 
 ```sh
-git clone https://github.com/avalon-relaydesk/warden.git
-cd warden
-python -m warden start --once
-python -B -X utf8 -m unittest discover -s tests
+warden --config warden.local-team.json ops tick --target notes --force
+warden --config warden.local-team.json jobs list --target notes --json
+warden --config warden.local-team.json brief --target notes --json
 ```
 
-验签相关测试可选用 Node.js 22 或受支持的 Python 后端。详见[构建与验收](docs/RELEASING.md)、[版本记录](CHANGELOG.md)、[安全反馈](SECURITY.md)和[支持](SUPPORT.md)。
+The `brief` command reads a bounded snapshot without starting a scan. It includes a project ID, six job counts and observation times. It excludes code, paths and job descriptions. [Host interface](docs/HOSTS.md) · [Disabled configuration example](examples/warden.example.yaml)
+
+## Scope of this Alpha
+
+Windows and Linux are tested. The local console is intended for loopback use. Registration, remote reads, model work and service operations have separate permissions. The default demo does not install a background service, run an agent, push changes or merge pull requests.
+
+Optional features include [GitHub observation](docs/architecture/GITHUB_SYNC.md), [service checks](docs/architecture/SERVICE_OPS.md) and [supervised patch proposals](docs/architecture/ENGINEERING_RUNNER.md). These advanced guides are in Chinese. Review costs, permissions and isolation before enabling any external integration. The budget simulation does not cap real model charges.
+
+## Help improve Warden
+
+Did the demo show one pending item? If you had to guess what to do next, [tell us which step was unclear](https://github.com/avalon-relaydesk/warden/issues/new/choose). English and Chinese are both welcome. Please share only synthetic examples.
+
+[Good first issues](https://github.com/avalon-relaydesk/warden/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Support](SUPPORT.md) · [Build and test](docs/RELEASING.md) · [Changelog](CHANGELOG.md)
 
 ## License
 
