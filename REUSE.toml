@@ -1,0 +1,19 @@
+version = 1
+
+[[annotations]]
+path = ["**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Warden Contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+path = ["warden/engine/**", "warden/emitter/**", "tests/test_config_and_engine.py"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2025-2026 RelayDesk / Avalon Contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+path = ["warden/web/ui.js"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2026 Lucide Icons and Contributors", "2013-present Cole Bemis"]
+SPDX-License-Identifier = "ISC AND MIT"

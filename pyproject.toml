@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "warden-control-plane"
+dynamic = ["version"]
+description = "Self-hosted maintenance, supervised coding jobs and incident review for multiple Git projects"
+requires-python = ">=3.12"
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY.md"]
+dependencies = []
+
+[project.urls]
+Source = "https://github.com/avalon-relaydesk/warden"
+Issues = "https://github.com/avalon-relaydesk/warden/issues"
+
+[project.scripts]
+warden = "warden.cli:main"
+
+[tool.setuptools]
+packages = ["warden", "warden.emitter", "warden.engine", "warden.observer", "warden.ops"]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = {attr = "warden.__version__"}
+
+[tool.setuptools.package-data]
+warden = ["web/index.html", "web/app.css", "web/app.js", "web/ui.js", "web/details.js", "web/favicon.svg", "web/ops.js", "web/ops.css"]
+"warden.engine" = ["model_pricing.json"]

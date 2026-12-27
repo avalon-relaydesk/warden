@@ -1,0 +1,30 @@
+# 上手、验证和停用
+
+| 现象 | 先核对什么 |
+| --- | --- |
+| 提示缺少配置 | 运行 `warden start`，或在登记所在目录明确传入 `--config`。从源码运行可把 `warden` 换成 `python -m warden` |
+| 分支校验失败 | 选择仓库顶层、有效本地分支和至少一条提交。`init` 要显式指定非 main 分支 |
+| 项目巡检正常，但有待复核 | 工作树检查与提交中的日常检查分开。打开任务队列核对问题和时间 |
+| 看不到完整任务 | 网页默认隐藏可识别内容。仅在可信本机用 `jobs show JOB_ID` 查看。不要公开复制 |
+| 同一个问题为什么还在 | 未提交的修复不会进入日常检查。提交修复后再检查。部分覆盖、缺页、超时不算确认恢复 |
+| 观察配置不一致 | 检查项目路径、分支、治理规则与本机登记。不要覆盖原登记。需要改变策略时用 `init` 新建配置 |
+| 服务端口占用 | 选择 `--port 0`，以实际输出地址为准。不要把本机控制台暴露到公网 |
+
+## 确认一项恢复
+
+用 `init` 创建的只读登记运行下列命令。把项目和任务 ID 替换成实际值。先核对受管仓库中已提交的修复，再执行最后一步。事后可用 `jobs list` 查阅归档。
+
+```sh
+warden --config warden.local.json ops tick --target notes --force
+warden --config warden.local.json jobs list --target notes --json
+warden --config warden.local.json jobs show JOB_ID
+warden --config warden.local.json jobs resolve JOB_ID --decision resolved --note "Rechecked the committed fix"
+```
+
+## 更新、回退和卸载
+
+按 Ctrl+C 停止前台服务。请勿让同一份登记被不同版本同时调度。停止常驻服务参见 [Linux 用户部署](architecture/LINUX_DEPLOYMENT.md) 或 [Windows 节点](architecture/WINDOWS_NODE.md)。
+
+在服务停止后完整备份本机登记与其 state_dir，保留旧环境和对应源码。先在独立虚拟环境和副本上验证新版本。需要回退时恢复成对的旧版与备份。请勿让旧版本直接打开已迁移的数据。早期私有版本的旧工单保留原记录，不按标题自动合并。
+
+在安装它的虚拟环境里运行 `python -m pip uninstall warden-control-plane`。配置、历史和受管 Git 仓库不会随 wheel 一起删除。按需在本地单独处理历史，注意它可能包含私人信息。

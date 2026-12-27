@@ -1,0 +1,21 @@
+# Disabled policy example. Use "warden start PATH" for a live, local observation.
+schema_version: 1
+control_plane:
+  name: Warden
+  state_dir: .warden-state
+targets:
+  - id: example-notes
+    name: Example Notes
+    enabled: false
+    repo_slug: example/example-notes
+    ai_ops_mode: PAUSED
+    pr_intake_freeze: true
+    budget:
+      monthly_budget_cap_usd: 45.0
+      tier1_sub_bucket_hours: 6
+    policy:
+      layer_c_constitutional:
+        - ".github/**"
+        - "LICENSE*"
+      layer_a:
+        - "web/locales/*.json"

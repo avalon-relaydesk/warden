@@ -1,0 +1,32 @@
+# Exclude local development archives
+docs/private-origin-archive/
+
+# Runtime state, secrets & local environments
+warden.config.yaml
+.warden-state/
+warden.local*.json
+warden.local*.yaml
+.build-warden/
+*.egg-info/
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite
+*.sqlite3
+*.db
+*.log
+*.jsonl
+.env
+.env.*
+*.key
+*.pem
+*.token
+secrets.json
+*.secrets.json
+warden-lab.json
+credentials.json
+node_modules/
+dist/
+build/
+.DS_Store
+Thumbs.db

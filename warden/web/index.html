@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Warden · 项目巡检</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <a class="skip" href="#content">跳到主要内容</a>
+  <div class="shell">
+    <button id="shade" aria-label="收起导航" hidden></button>
+    <aside id="rail" aria-label="Warden 导航">
+      <a href="#/fleet" class="brand"><img src="/favicon.svg" alt="" width="34" height="34">Warden</a>
+      <button class="icon-only mobile" id="close-menu" type="button" aria-label="关闭导航"></button>
+      <nav id="navigation" aria-label="工作区"></nav>
+      <a class="source" href="https://github.com/avalon-relaydesk/warden/tree/v0.4.0-alpha.1"
+         target="_blank" rel="noreferrer noopener">Warden 0.4 α1 · 源码 ↗</a>
+      <div id="service"></div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <button id="menu" class="icon-only mobile" aria-controls="rail" aria-expanded="false" type="button" aria-label="打开导航"></button>
+        <div id="breadcrumbs"></div>
+        <div id="sync"></div>
+        <button class="icon-only" id="refresh" type="button" title="刷新缓存视图，不触发巡检" aria-label="刷新视图"></button>
+      </header>
+      <main id="content" tabindex="-1">
+        <div id="notice" role="alert"></div>
+        <div id="page" aria-busy="true"><p class="empty">正在读取本机巡检记录…</p></div>
+      </main>
+    </div>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <aside id="toast" role="status" aria-live="polite"></aside>
+  <noscript>请在本机浏览器中允许 JavaScript，以使用 Warden 控制台。</noscript>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

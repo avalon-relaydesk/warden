@@ -1,0 +1,41 @@
+[Unit]
+Description=Warden engineering worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=warden-engineering
+Group=warden-queue
+WorkingDirectory=/opt/warden/current
+Environment=HOME=/var/lib/warden-engineering PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8
+LoadCredential=role.json:/etc/warden/worker.secrets.json
+StateDirectory=warden-engineering
+StateDirectoryMode=0700
+UMask=0007
+ExecStartPre=/usr/bin/python3 -I -S -B scripts/build_release.py --verify-tree
+ExecStart=/usr/bin/python3 -I -S -B -u scripts/system_node.py worker
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=90
+KillMode=control-group
+LimitCORE=0
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/warden/queue
+InaccessiblePaths=/var/lib/warden/queue/operator.key
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictRealtime=true
+
+[Install]
+WantedBy=multi-user.target

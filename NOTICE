@@ -1,0 +1,18 @@
+Warden — standalone project maintenance console
+Copyright (c) 2026 Warden Contributors
+Copyright (c) 2025-2026 RelayDesk / Avalon Contributors
+
+This distribution includes software developed by the RelayDesk / Avalon
+project and adapted for standalone use by Warden Contributors in 2026.
+Origin: https://github.com/avalon-relaydesk/relaydesk
+Changes include generalizing project policy, moving state outside monitored
+repositories, independent observation and incident review, and a host summary.
+
+Warden is free software under the GNU Affero General Public License,
+version 3 or (at your option) any later version. There is no warranty.
+See LICENSE for terms and THIRD_PARTY.md for third-party notices.
+No Avalon logo, application, provider account, SDK or third-party service
+is supplied by this distribution.
+
+Corresponding Source for this release:
+https://github.com/avalon-relaydesk/warden/tree/v0.4.0-alpha.1
