@@ -69,8 +69,11 @@ class DailyTests(unittest.TestCase):
         self.config.write_text(json.dumps(config), encoding="utf-8")
         self.ops = self.open_ops()
 
-    def observe(self, body):
-        self.register({DOC: body}, automatic=False)
+    def observe(self, body, guide=None):
+        files = {DOC: body}
+        if guide is not None:
+            files[GUIDE] = guide
+        self.register(files, automatic=False)
         config = json.loads(self.config.read_text(encoding="utf-8"))
         projects = config["control_plane"]["operations"]["projects"]
         projects["sample"] = dict(mode="observe", daily=True, triggers=[])
@@ -142,6 +145,19 @@ class DailyTests(unittest.TestCase):
         self.head.return_value = "b" * 40
         self.assertEqual(len(self.rescan()["new_jobs"]), 1)
         self.assertNotIn("observation", self.ops.queue.get(original))
+
+    def test_same_missing_link_in_two_documents_opens_two_tickets(self):
+        self.observe("[shared](../shared/missing.md)", "[shared](../shared/missing.md)")
+        jobs = self.rescan()["new_jobs"]
+        self.assertEqual(len(jobs), 2)
+        by_doc = {self.ops.queue.get(job)["title"].split(" · ")[0]: job for job in jobs}
+        self.assertEqual(set(by_doc), {DOC, GUIDE})
+        self.assertEqual(self.rescan()["new_jobs"], [])
+        self.files[DOC] = "fixed"
+        self.assertEqual(self.rescan()["new_jobs"], [])
+        self.assertEqual(self.ops.queue.get(by_doc[DOC])["observation"], "recovered")
+        self.assertEqual(self.ops.queue.get(by_doc[GUIDE])["observation"], "open")
+        self.agent.assert_not_called()
 
     def test_two_destinations_partial_check_missing_document_and_old_cursor(self):
         self.observe("[a](x.md) [b](y.md)")
