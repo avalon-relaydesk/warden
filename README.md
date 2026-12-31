@@ -26,7 +26,15 @@ python -m warden start --once
 
 Look for `"needs_review": 1` and `"queued": 0`. The demo created a temporary Git repository with a broken Markdown link. It recorded one task and queued no model work. The demo cleans up its temporary files on normal exit.
 
-To see the console, run `python -m warden start`. Open the loopback URL printed in your terminal, then select **查看任务队列** (View task queue). Stop the server with Ctrl+C. Closing the browser leaves it running.
+To see the console, run `python -m warden start` and open the loopback URL printed in your terminal. Follow the demo ticket without unlocking the console.
+
+| Step | Look for | What to do |
+| --- | --- | --- |
+| 1. Worktree overview | **项目巡检** | The worktree can pass (**通过**) while one task still needs review (**1 项待人工处理**). Select **查看任务队列** (View task queue). |
+| 2. Job queue | **任务队列** | Open the row starting with **文档相对链接失效** (broken relative link). |
+| 3. Read-only receipt | **任务回执** | Check **待复核** (needs review) and **执行时间线** (timeline). Select **关闭** (Close) to return to the queue. |
+
+Stop the server with Ctrl+C. Closing the browser leaves it running.
 
 ### Install the released wheel
 
